@@ -34,3 +34,13 @@ jobs:
       working-directory: build
     - run: cmake --build build --config Debug
     - run: ctest --verbose --output-on-failure --test-dir build
+    - name: Build a consumer with the installed pkg-config file
+      if: runner.os == 'Linux'
+      run: |
+        cmake --install build --prefix "$RUNNER_TEMP/stage"
+        pc=$(find "$RUNNER_TEMP/stage" -name sqlitecpp.pc -print -quit)
+        test -n "$pc"
+        export PKG_CONFIG_PATH="$(dirname "$pc")"
+        c++ -std=c++17 -DSQLITECPP_EXPECT_COLUMN_METADATA=1 tests/consumer/column_metadata.cpp \
+          $(pkg-config --static --cflags --libs sqlitecpp) -o build/pkgconfig_consumer
+        build/pkgconfig_consumer
