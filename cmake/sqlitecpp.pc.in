@@ -1,6 +1,6 @@
-prefix=${pcfiledir}/@PC_PREFIX@
-libdir=${prefix}/@PC_LIBDIR@
-includedir=${prefix}/@PC_INCLUDEDIR@
+prefix=@PC_PREFIX@
+libdir=@PC_LIBDIR@
+includedir=@PC_INCLUDEDIR@
 
 Name: sqlitecpp
 Description: C++ wrapper for SQLite3

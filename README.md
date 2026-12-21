@@ -217,6 +217,9 @@ c++ -std=c++17 main.cpp $(pkg-config --cflags --libs --static sqlitecpp)
 
 Omit `--static` for a shared installation. For a custom prefix, add the installation's
 `lib/pkgconfig` directory (or its multiarch equivalent) to `PKG_CONFIG_PATH`.
+Relative installation directories support `cmake --install --prefix`; absolute
+`CMAKE_INSTALL_LIBDIR` or `CMAKE_INSTALL_INCLUDEDIR` paths remain fixed.
+With an absolute library directory, use the configured installation prefix.
 For external SQLite or SQLCipher, the corresponding `sqlite3.pc` or `sqlcipher.pc`
 must also be available to pkg-config and describe the selected dependency.
 When supplying a custom `SQLite::SQLite3` target with `SQLITECPP_FIND_SQLITE=OFF`

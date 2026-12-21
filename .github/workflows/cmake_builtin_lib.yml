@@ -78,3 +78,18 @@ jobs:
         cmake --install build/custom-sqlite --prefix "$RUNNER_TEMP/custom-sqlite"
         test -n "$(find "$RUNNER_TEMP/custom-sqlite" -name SQLiteCppConfig.cmake -print -quit)"
         test -z "$(find "$RUNNER_TEMP/custom-sqlite" -name sqlitecpp.pc -print -quit)"
+    - name: Test absolute pkg-config installation directories
+      if: runner.os == 'Linux' && matrix.config.internal_sqlite == 'ON'
+      run: |
+        cmake -S . -B build -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/configured-prefix" \
+          -DCMAKE_INSTALL_LIBDIR=lib/test-multiarch -DCMAKE_INSTALL_INCLUDEDIR="$RUNNER_TEMP/absolute-include"
+        cmake --install build --prefix "$RUNNER_TEMP/relocated"
+        pcdir="$RUNNER_TEMP/relocated/lib/test-multiarch/pkgconfig"
+        test "$(PKG_CONFIG_PATH="$pcdir" pkg-config --variable=includedir sqlitecpp)" = "$RUNNER_TEMP/absolute-include"
+        bash tests/consumer/pkgconfig.sh "$pcdir" build/pkgconfig_consumer --static
+
+        cmake -S . -B build -DCMAKE_INSTALL_LIBDIR="$RUNNER_TEMP/absolute-lib" -DCMAKE_INSTALL_INCLUDEDIR=include
+        cmake --install build
+        pcdir="$RUNNER_TEMP/absolute-lib/pkgconfig"
+        test "$(PKG_CONFIG_PATH="$pcdir" pkg-config --variable=libdir sqlitecpp)" = "$RUNNER_TEMP/absolute-lib"
+        bash tests/consumer/pkgconfig.sh "$pcdir" build/pkgconfig_consumer --static
